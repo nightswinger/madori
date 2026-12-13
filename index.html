@@ -1,0 +1,1212 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>へやレイアウト</title>
+<style>
+:root{--accent:#2563EB;--accent-weak:#EFF6FF;--line:#E5E7EB;--muted:#6B7280;--text:#111827;--sub:#4B5563;--bg:#F3F4F6;--danger:#DC2626}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,sans-serif;color:var(--text);background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+input{font:inherit;color:var(--text)}
+.btn{height:40px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn:hover{background:#F9FAFB}
+.btn.icon{width:40px;padding:0}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:500}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{border-color:#FECACA;color:#B91C1C}
+.btn:disabled{opacity:.4;cursor:default}
+.btn svg{width:18px;height:18px;flex:none}
+header{display:flex;align-items:center;gap:12px;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line);flex:none}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+.vsep{width:1px;height:24px;background:var(--line)}
+.title-btn{border:none;background:none;font-size:14px;color:#374151;padding:6px 8px;border-radius:6px;text-align:left}
+.title-btn:hover{background:var(--bg)}
+.title-btn small{display:none;color:var(--muted);font-size:12px}
+.spacer{flex:1 1 0}
+.actions{display:flex;gap:8px}
+.layout{flex:1 1 auto;display:flex;min-height:0}
+aside{background:#fff;padding:20px;display:flex;flex-direction:column;gap:22px;overflow-y:auto}
+#left{width:260px;flex:none;border-right:1px solid var(--line)}
+#right{width:290px;flex:none;border-left:1px solid var(--line)}
+h2{margin:0;font-size:13px;font-weight:700;color:var(--sub)}
+.sec{display:flex;flex-direction:column;gap:10px}
+.roombox{display:flex;align-items:center;justify-content:space-between;padding:12px;border:1px solid var(--line);border-radius:8px;font-size:14px}
+.link{border:none;background:none;font-size:13px;color:var(--accent);padding:4px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.field{height:40px;width:100%;padding:0 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff}
+.field:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+.preset{display:flex;justify-content:space-between;align-items:center;width:100%;height:38px;padding:0 8px;border:none;border-radius:6px;background:none;font-size:14px;text-align:left}
+.preset:hover{background:var(--bg)}
+.preset span:last-child{font-size:12px;color:var(--muted)}
+.dashed{height:44px;border:1px dashed #9CA3AF;border-radius:8px;background:#fff;font-size:14px;color:#374151;width:100%}
+main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;padding:20px;gap:12px}
+#warn{display:none;align-items:center;gap:10px;padding:10px 14px;background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;font-size:13px;color:#991B1B}
+#warn.show{display:flex}
+#warn svg{flex:none}
+#stage{flex:1 1 auto;position:relative;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:0}
+#plan{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;display:block}
+#plan text{pointer-events:none}
+.pinch-hint{display:none;position:absolute;right:10px;bottom:10px;padding:4px 10px;background:rgba(17,24,39,.75);color:#fff;border-radius:999px;font-size:11px;pointer-events:none}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:var(--muted)}
+.zoom{display:flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px}
+.zoom button{height:36px;min-width:36px;border:none;background:none;font-size:13px;color:#374151;border-radius:6px;padding:0 8px}
+.zoom button:hover{background:var(--bg)}
+.zoom .pct{font-size:13px;color:#374151;width:48px;text-align:center}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:3px;background:var(--bg);border-radius:8px}
+.seg button{height:34px;border:none;border-radius:6px;background:none;font-size:13px;color:var(--sub)}
+.seg button.on{background:#fff;font-weight:700;color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.lbl{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--sub)}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:32px;height:32px;border-radius:50%;border:1px solid #D1D5DB}
+.sw.on{border:2px solid var(--accent);box-shadow:0 0 0 2px #fff inset}
+.dist{display:flex;flex-direction:column;gap:8px;padding:12px;background:#F9FAFB;border-radius:8px}
+.dist .grid2{font-size:13px;gap:6px}
+.empty{color:var(--muted);font-size:13px;line-height:1.8}
+.empty kbd{font-family:inherit;font-size:12px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:#fff;color:var(--sub)}
+.row{display:flex;gap:8px;align-items:center}
+.mobile-only{display:none}
+#mbar{display:none}
+.backdrop{display:none;position:fixed;inset:0;background:rgba(17,24,39,.35);z-index:20}
+.backdrop.show{display:block}
+dialog{border:none;border-radius:16px;padding:28px;width:min(440px,calc(100vw - 32px));box-shadow:0 20px 50px rgba(0,0,0,.2)}
+dialog::backdrop{background:rgba(17,24,39,.35)}
+dialog h3{margin:0;font-size:20px}
+dialog .desc{margin:4px 0 0;font-size:13px;color:var(--muted);line-height:1.6}
+dialog form{display:flex;flex-direction:column;gap:18px}
+dialog .btns{display:flex;justify-content:flex-end;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:36px;padding:0 12px;border:1px solid #D1D5DB;border-radius:999px;background:#fff;font-size:13px}
+.chip:hover{border-color:var(--accent)}
+.ldiag{display:flex;gap:16px;align-items:center}
+#toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%) translateY(20px);opacity:0;display:flex;align-items:center;gap:10px;padding:12px 18px;background:#111827;color:#fff;border-radius:999px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.2);transition:.2s;pointer-events:none;z-index:50}
+#toast.show{opacity:1;transform:translateX(-50%)}
+@media (max-width:760px){
+  header{padding:8px 10px;gap:6px}
+  .brand,.vsep,.desk-only{display:none}
+  .mobile-only{display:inline-flex}
+  .title-btn{flex:1 1 0;display:flex;flex-direction:column;font-size:15px;font-weight:700;color:var(--text)}
+  .title-btn small{display:block;font-weight:400}
+  .spacer{display:none}
+  main{padding:12px;gap:10px}
+  .foot{display:none}
+  .pinch-hint{display:block}
+  #left,#right{position:fixed;left:0;right:0;bottom:0;width:auto;max-height:78vh;border:none;border-radius:16px 16px 0 0;z-index:30;transform:translateY(105%);transition:transform .2s;box-shadow:0 -8px 30px rgba(0,0,0,.15);padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+  #left.open,#right.open{transform:none}
+  #mbar{display:flex;flex-direction:column;gap:10px;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
+  .mcard{padding:12px;background:#fff;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;gap:10px}
+  .mcard .top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .mcard .top b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mcard .top span{font-size:13px;color:var(--sub);white-space:nowrap}
+  .macts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .macts button{height:56px;border:1px solid var(--line);border-radius:10px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px}
+  .macts button svg{width:20px;height:20px}
+  .macts .del{color:#B91C1C}
+  #toast{bottom:auto;top:16px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h8v9M15 3v6h6"/></svg>
+    へやレイアウト
+  </div>
+  <button class="btn icon mobile-only" id="mMenu" aria-label="メニュー"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div class="vsep"></div>
+  <button class="title-btn" id="titleBtn" title="部屋のサイズと名前を変更"><span id="titleText"></span><small id="titleSize"></small></button>
+  <div class="spacer"></div>
+  <div class="actions">
+    <button class="btn icon" id="undo" aria-label="元に戻す" title="元に戻す (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+    <button class="btn icon desk-only" id="redo" aria-label="やり直し" title="やり直し (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button>
+    <button class="btn desk-only" id="dupPlan">案を複製</button>
+    <button class="btn desk-only" id="png">PNGで保存</button>
+    <button class="btn primary desk-only" id="copyUrl">共有URLをコピー</button>
+    <button class="btn primary mobile-only" id="mShare">共有</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside id="left" aria-label="部屋と家具">
+    <section class="sec mobile-only" style="flex-direction:column">
+      <h2>この案</h2>
+      <div class="grid2">
+        <button class="btn" id="mDupPlan">案を複製</button>
+        <button class="btn" id="mPng">PNGで保存</button>
+        <button class="btn" id="mRedo">やり直し</button>
+        <button class="btn" id="mClose">閉じる</button>
+      </div>
+    </section>
+    <section class="sec">
+      <h2>部屋</h2>
+      <div class="roombox"><span id="roomSize"></span><button class="link" id="roomEdit">変更</button></div>
+    </section>
+    <section class="sec">
+      <h2>ドア・窓</h2>
+      <div class="grid2">
+        <button class="btn" style="height:44px" id="addDoor">ドア</button>
+        <button class="btn" style="height:44px" id="addWindow">窓</button>
+      </div>
+    </section>
+    <section class="sec">
+      <h2>家具を追加</h2>
+      <input class="field" id="search" placeholder="家具を検索" aria-label="家具を検索">
+      <div id="presets"></div>
+      <button class="dashed" id="addCustom">＋ サイズを指定して追加</button>
+    </section>
+  </aside>
+
+  <main>
+    <div id="warn" role="status">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>
+      <span id="warnText"></span>
+    </div>
+    <div id="stage">
+      <svg id="plan" role="img" aria-label="部屋の見取り図"></svg>
+      <div class="pinch-hint">2本指で拡大・移動</div>
+    </div>
+    <div class="foot">
+      <span>ドラッグで移動 ・ 回転ハンドルで90°ずつ回転（Shiftで自由な角度） ・ Altを押しながらで吸着しない</span>
+      <div class="zoom">
+        <button id="zoomOut" aria-label="縮小">−</button>
+        <span class="pct" id="zoomPct">100%</span>
+        <button id="zoomIn" aria-label="拡大">＋</button>
+        <span class="vsep" style="height:20px"></span>
+        <button id="fit">全体を表示</button>
+      </div>
+    </div>
+  </main>
+
+  <aside id="right" aria-label="選択中の家具"></aside>
+</div>
+
+<div id="mbar"></div>
+<div class="backdrop" id="backdrop"></div>
+
+<dialog id="roomDlg">
+  <form method="dialog" id="roomForm">
+    <div><h3>部屋のサイズ</h3><p class="desc">壁の内側の寸法を入力してください</p></div>
+    <div class="grid2" style="gap:12px">
+      <label class="lbl">部屋の名前<input class="field" name="n" maxlength="30"></label>
+      <label class="lbl">案の名前<input class="field" name="p" maxlength="30"></label>
+      <label class="lbl">幅（cm）<input class="field" name="w" type="number" min="50" max="3000" required inputmode="numeric"></label>
+      <label class="lbl">奥行き（cm）<input class="field" name="d" type="number" min="50" max="3000" required inputmode="numeric"></label>
+    </div>
+    <div class="sec" style="gap:8px"><span style="font-size:13px;color:var(--sub)">よくある広さから選ぶ</span>
+      <div class="chips">
+        <button type="button" class="chip" data-w="270" data-d="270">4.5畳</button>
+        <button type="button" class="chip" data-w="360" data-d="270">6畳</button>
+        <button type="button" class="chip" data-w="360" data-d="360">8畳</button>
+        <button type="button" class="chip" data-w="450" data-d="360">10畳</button>
+      </div>
+    </div>
+    <div class="btns"><button class="btn" value="cancel" formnovalidate>キャンセル</button><button class="btn primary" value="ok">決定</button></div>
+  </form>
+</dialog>
+
+<dialog id="customDlg">
+  <form method="dialog" id="customForm">
+    <div><h3>サイズを指定して追加</h3><p class="desc">形を選んで寸法を入力します</p></div>
+    <div class="seg" id="customSeg">
+      <button type="button" data-t="rect">四角</button><button type="button" data-t="circle">円</button><button type="button" data-t="L">L字</button>
+    </div>
+    <div class="ldiag">
+      <svg id="lDiagram" width="120" height="104" viewBox="0 0 150 130" role="img" aria-label="L字の寸法図：A全体の幅、B全体の奥行き、C横の腕の太さ、D縦の腕の太さ" style="flex:none">
+        <path d="M20 20 H60 V75 H140 V115 H20 Z" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+        <line x1="20" y1="124" x2="140" y2="124" stroke="#6B7280"/><text x="80" y="122" text-anchor="middle" font-size="11" fill="#374151">A</text>
+        <line x1="8" y1="20" x2="8" y2="115" stroke="#6B7280"/><text x="0" y="70" font-size="11" fill="#374151">B</text>
+        <line x1="146" y1="75" x2="146" y2="115" stroke="#6B7280"/><text x="132" y="98" font-size="11" fill="#374151">C</text>
+        <line x1="20" y1="12" x2="60" y2="12" stroke="#6B7280"/><text x="40" y="10" text-anchor="middle" font-size="11" fill="#374151">D</text>
+      </svg>
+      <div class="grid2" id="customDims" style="flex:1 1 0;gap:10px"></div>
+    </div>
+    <label class="lbl" style="font-size:13px">名前<input class="field" name="n" maxlength="30" value="家具"></label>
+    <div class="btns"><button class="btn" value="cancel" formnovalidate>キャンセル</button><button class="btn primary" value="ok">部屋に追加</button></div>
+  </form>
+</dialog>
+
+<dialog id="shareDlg">
+  <form method="dialog" style="gap:16px">
+    <div><h3>この配置を共有</h3><p class="desc">URLに配置がまるごと入っています。開いた人は同じ配置を見たり、自分で動かしたりできます。</p></div>
+    <div class="row"><input class="field" id="shareUrl" readonly aria-label="共有URL" style="flex:1 1 0;min-width:0;background:#F9FAFB;color:var(--sub);font-size:13px"><button type="button" class="btn primary" id="shareCopy">コピー</button></div>
+    <p class="desc" style="margin:0;font-size:12px">相手が編集しても、あなたの配置は変わりません。</p>
+    <div class="btns"><button class="btn" value="close">閉じる</button></div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#86EFAC" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span id="toastText"></span></div>
+
+<script>
+'use strict';
+/* ---------- 定数 ---------- */
+const COLORS = [
+  { n: 'ブルー', f: '#EFF6FF', s: '#93C5FD' },
+  { n: 'グリーン', f: '#ECFDF5', s: '#6EE7B7' },
+  { n: 'ベージュ', f: '#F5F0E8', s: '#A8A29E' },
+  { n: 'グレー', f: '#F3F4F6', s: '#9CA3AF' },
+  { n: 'ピンク', f: '#FDF2F8', s: '#F9A8D4' },
+  { n: 'イエロー', f: '#FEFCE8', s: '#EAB308' }
+];
+const PRESETS = [
+  { n: 'シングルベッド', t: 'rect', w: 97, d: 195, c: 0 },
+  { n: 'セミダブルベッド', t: 'rect', w: 120, d: 195, c: 0 },
+  { n: 'ダブルベッド', t: 'rect', w: 140, d: 195, c: 0 },
+  { n: 'ソファ（2人掛け）', t: 'rect', w: 160, d: 85, c: 0 },
+  { n: 'ソファ（3人掛け）', t: 'rect', w: 200, d: 90, c: 0 },
+  { n: 'L字ソファ', t: 'L', w: 220, d: 150, a: 80, b: 80, c: 0 },
+  { n: 'ダイニングテーブル', t: 'rect', w: 135, d: 80, c: 2 },
+  { n: 'ダイニングチェア', t: 'rect', w: 45, d: 50, c: 2 },
+  { n: '丸テーブル', t: 'circle', w: 80, d: 80, c: 1 },
+  { n: 'ローテーブル', t: 'rect', w: 100, d: 50, c: 2 },
+  { n: 'テレビ台', t: 'rect', w: 150, d: 40, c: 2 },
+  { n: 'デスク', t: 'rect', w: 100, d: 60, c: 2 },
+  { n: '本棚', t: 'rect', w: 90, d: 30, c: 2 },
+  { n: 'チェスト', t: 'rect', w: 80, d: 45, c: 2 },
+  { n: '冷蔵庫', t: 'rect', w: 60, d: 65, c: 3 },
+  { n: '洗濯機', t: 'rect', w: 60, d: 60, c: 3 }
+];
+const WALLS = ['t', 'b', 'l', 'r'];
+const MIN_SIZE = 5, MAX_SIZE = 3000;
+
+const SAMPLE = {
+  v: 1,
+  room: { n: 'リビング', p: '案A', w: 360, d: 270 },
+  items: [
+    { t: 'door', n: 'ドア', wall: 'b', p: 260, w: 80, h: 'e' },
+    { t: 'window', n: '窓', wall: 't', p: 100, w: 120 },
+    { t: 'rect', n: 'テレビ台', x: 200, y: 22, w: 150, d: 40, r: 0, f: 0, c: 2 },
+    { t: 'circle', n: '丸テーブル', x: 160, y: 125, w: 80, d: 80, r: 0, f: 0, c: 1 },
+    { t: 'rect', n: '本棚', x: 343, y: 195, w: 90, d: 30, r: 90, f: 0, c: 2 },
+    { t: 'L', n: 'L字ソファ', x: 110, y: 195, w: 220, d: 150, a: 80, b: 80, r: 0, f: 0, c: 0 }
+  ]
+};
+
+/* ---------- 状態 ---------- */
+let doc;              // 現在の配置
+let nextId = 1;
+let sel = null;       // 選択中の家具 id
+let view = { s: 2, tx: 0, ty: 0 }; // 画面座標 = 世界座標(cm) * s + t
+let fitScale = 2;
+let past = [], future = [], lastCommitted = '';
+let drag = null, pinch = null, guides = [];
+const pointers = new Map();
+let warnIds = new Set(), warnMsgs = [];
+
+const $ = (id) => document.getElementById(id);
+const svg = $('plan');
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const r1 = (v) => Math.round(v * 10) / 10;
+const num = (v, def) => (typeof v === 'number' && isFinite(v) ? v : def);
+const isFurniture = (it) => it && (it.t === 'rect' || it.t === 'circle' || it.t === 'L');
+const find = (id) => doc.items.find((it) => it.id === id);
+
+/* ---------- 正規化（URLから読み込んだ値を安全な形に） ---------- */
+function sanitize(raw) {
+  const room = (raw && raw.room) || {};
+  const out = {
+    v: 1,
+    room: {
+      n: String(room.n ?? 'へや').slice(0, 30),
+      p: String(room.p ?? '案A').slice(0, 30),
+      w: clamp(num(room.w, 360), 50, MAX_SIZE),
+      d: clamp(num(room.d, 270), 50, MAX_SIZE)
+    },
+    items: []
+  };
+  const list = Array.isArray(raw && raw.items) ? raw.items.slice(0, 300) : [];
+  for (const it of list) {
+    if (!it || typeof it !== 'object') continue;
+    const n = String(it.n ?? '').slice(0, 30);
+    if (it.t === 'door' || it.t === 'window') {
+      const wall = WALLS.includes(it.wall) ? it.wall : 'b';
+      const len = wall === 't' || wall === 'b' ? out.room.w : out.room.d;
+      const w = clamp(num(it.w, 80), 20, len);
+      out.items.push({ id: nextId++, t: it.t, n: n || (it.t === 'door' ? 'ドア' : '窓'), wall, p: clamp(num(it.p, 0), 0, len - w), w, ...(it.t === 'door' ? { h: it.h === 's' ? 's' : 'e' } : {}) });
+    } else if (isFurniture(it)) {
+      const w = clamp(num(it.w, 60), MIN_SIZE, MAX_SIZE);
+      const d = it.t === 'circle' ? w : clamp(num(it.d, 60), MIN_SIZE, MAX_SIZE);
+      const o = { id: nextId++, t: it.t, n: n || '家具', x: num(it.x, out.room.w / 2), y: num(it.y, out.room.d / 2), w, d, r: ((num(it.r, 0) % 360) + 360) % 360, f: it.f ? 1 : 0, c: clamp(Math.round(num(it.c, 0)), 0, COLORS.length - 1) };
+      if (it.t === 'L') { o.a = clamp(num(it.a, d / 2), 1, d); o.b = clamp(num(it.b, w / 2), 1, w); }
+      out.items.push(o);
+    }
+  }
+  return out;
+}
+function serialize(d) { return JSON.stringify(d); }
+function forUrl(d) {
+  // URLを短くするため id を除き、数値を丸める
+  return {
+    v: 1, room: d.room,
+    items: d.items.map(({ id, ...rest }) => {
+      const o = {};
+      for (const [k, v] of Object.entries(rest)) o[k] = typeof v === 'number' ? r1(v) : v;
+      return o;
+    })
+  };
+}
+
+/* ---------- URL へのエンコード ---------- */
+function b64u(bytes) {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function unb64u(s) {
+  s = s.replace(/-/g, '+').replace(/_/g, '/');
+  while (s.length % 4) s += '=';
+  const bin = atob(s), out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function encodeDoc(d) {
+  const json = JSON.stringify(forUrl(d));
+  if ('CompressionStream' in window) {
+    const stream = new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    return 'z' + b64u(new Uint8Array(await new Response(stream).arrayBuffer()));
+  }
+  return 'j' + b64u(new TextEncoder().encode(json));
+}
+async function decodeDoc(code) {
+  const kind = code[0], bytes = unb64u(code.slice(1));
+  let text;
+  if (kind === 'z') text = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  else if (kind === 'j') text = new TextDecoder().decode(bytes);
+  else throw new Error('unknown');
+  return sanitize(JSON.parse(text));
+}
+function hashCode() {
+  const m = location.hash.match(/^#d=([A-Za-z0-9_-]+)$/);
+  return m ? m[1] : null;
+}
+async function urlFor(d) {
+  const base = location.href.split('#')[0];
+  return base + '#d=' + (await encodeDoc(d));
+}
+
+/* ---------- 保存・履歴 ---------- */
+let saveTimer = null, saveSeq = 0;
+function save() {
+  clearTimeout(saveTimer);
+  const seq = ++saveSeq;
+  saveTimer = setTimeout(async () => {
+    try {
+      const code = await encodeDoc(doc);
+      if (seq !== saveSeq) return;
+      history.replaceState(null, '', '#d=' + code);
+    } catch (e) { /* URLを書き換えられない環境でも続行 */ }
+    try { localStorage.setItem('heya-last', serialize(forUrl(doc))); } catch (e) {}
+  }, 250);
+}
+function commit() {
+  const s = serialize(doc);
+  if (s === lastCommitted) return;
+  past.push(lastCommitted);
+  if (past.length > 200) past.shift();
+  future = [];
+  lastCommitted = s;
+  save();
+  updateUndoButtons();
+}
+function restore(s) {
+  doc = JSON.parse(s);
+  if (sel != null && !find(sel)) sel = null;
+  renderAll();
+  save();
+}
+function undo() { if (!past.length) return; future.push(lastCommitted); lastCommitted = past.pop(); restore(lastCommitted); updateUndoButtons(); }
+function redo() { if (!future.length) return; past.push(lastCommitted); lastCommitted = future.pop(); restore(lastCommitted); updateUndoButtons(); }
+function updateUndoButtons() { $('undo').disabled = !past.length; $('redo').disabled = !future.length; $('mRedo').disabled = !future.length; }
+function resetHistory() { past = []; future = []; lastCommitted = serialize(doc); updateUndoButtons(); }
+
+/* ---------- 図形 ---------- */
+function localPoly(it) {
+  const w = it.w, d = it.d;
+  let pts;
+  if (it.t === 'circle') {
+    pts = [];
+    for (let i = 0; i < 32; i++) { const a = (i / 32) * Math.PI * 2; pts.push([Math.cos(a) * w / 2, Math.sin(a) * d / 2]); }
+  } else if (it.t === 'L') {
+    const a = clamp(it.a, 1, d), b = clamp(it.b, 1, w);
+    pts = [[-w / 2, -d / 2], [-w / 2 + b, -d / 2], [-w / 2 + b, d / 2 - a], [w / 2, d / 2 - a], [w / 2, d / 2], [-w / 2, d / 2]];
+  } else {
+    pts = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]];
+  }
+  return it.f ? pts.map(([x, y]) => [-x, y]) : pts;
+}
+function localProbes(it) {
+  if (it.t !== 'L') return [[0, 0]];
+  const a = clamp(it.a, 1, it.d), b = clamp(it.b, 1, it.w);
+  const p = [[-it.w / 2 + b / 2, -a / 2], [b / 2, it.d / 2 - a / 2]];
+  return it.f ? p.map(([x, y]) => [-x, y]) : p;
+}
+function toWorldPts(it, pts) {
+  const r = (it.r * Math.PI) / 180, c = Math.cos(r), s = Math.sin(r);
+  return pts.map(([x, y]) => [it.x + x * c - y * s, it.y + x * s + y * c]);
+}
+const worldPoly = (it) => toWorldPts(it, localPoly(it));
+function aabb(pts) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  return { x0, y0, x1, y1 };
+}
+function wallFrame(wall) {
+  const W = doc.room.w, D = doc.room.d;
+  return {
+    t: { o: [0, 0], u: [1, 0], n: [0, 1], len: W },
+    b: { o: [0, D], u: [1, 0], n: [0, -1], len: W },
+    l: { o: [0, 0], u: [0, 1], n: [1, 0], len: D },
+    r: { o: [W, 0], u: [0, 1], n: [-1, 0], len: D }
+  }[wall];
+}
+function opening(it) {
+  const f = wallFrame(it.wall);
+  const S = [f.o[0] + f.u[0] * it.p, f.o[1] + f.u[1] * it.p];
+  const E = [f.o[0] + f.u[0] * (it.p + it.w), f.o[1] + f.u[1] * (it.p + it.w)];
+  return { f, S, E };
+}
+function doorGeom(it) {
+  const { f, S, E } = opening(it);
+  const H = it.h === 's' ? S : E, F = it.h === 's' ? E : S;
+  const T = [H[0] + f.n[0] * it.w, H[1] + f.n[1] * it.w];
+  const arc = [];
+  for (let i = 0; i <= 16; i++) {
+    const a = (i / 16) * Math.PI / 2, c = Math.cos(a), s = Math.sin(a);
+    arc.push([H[0] + c * (F[0] - H[0]) + s * (T[0] - H[0]), H[1] + c * (F[1] - H[1]) + s * (T[1] - H[1])]);
+  }
+  return { H, F, T, arc, sector: [H, ...arc] };
+}
+
+/* ---------- 重なり判定 ---------- */
+function cross(o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }
+function segCross(p1, p2, p3, p4) {
+  const e = 1e-6;
+  const d1 = cross(p3, p4, p1), d2 = cross(p3, p4, p2), d3 = cross(p1, p2, p3), d4 = cross(p1, p2, p4);
+  return ((d1 > e && d2 < -e) || (d1 < -e && d2 > e)) && ((d3 > e && d4 < -e) || (d3 < -e && d4 > e));
+}
+function segDist(p, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy;
+  const t = l ? clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l, 0, 1) : 0;
+  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+}
+function strictlyInside(p, poly) {
+  let inside = false, md = Infinity;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < ((b[0] - a[0]) * (p[1] - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside;
+    md = Math.min(md, segDist(p, a, b));
+  }
+  return inside && md > 0.5;
+}
+function polysOverlap(A, B, probesA = [], probesB = []) {
+  const ba = aabb(A), bb = aabb(B);
+  if (ba.x1 <= bb.x0 + 0.5 || bb.x1 <= ba.x0 + 0.5 || ba.y1 <= bb.y0 + 0.5 || bb.y1 <= ba.y0 + 0.5) return false;
+  for (let i = 0; i < A.length; i++) for (let j = 0; j < B.length; j++)
+    if (segCross(A[i], A[(i + 1) % A.length], B[j], B[(j + 1) % B.length])) return true;
+  for (const p of [...A, ...probesA]) if (strictlyInside(p, B)) return true;
+  for (const p of [...B, ...probesB]) if (strictlyInside(p, A)) return true;
+  return false;
+}
+function computeWarnings() {
+  warnIds = new Set(); warnMsgs = [];
+  const W = doc.room.w, D = doc.room.d;
+  const furn = doc.items.filter(isFurniture).map((it) => ({ it, poly: worldPoly(it), probes: toWorldPts(it, localProbes(it)) }));
+  const doors = doc.items.filter((it) => it.t === 'door').map((it) => doorGeom(it).sector);
+  for (const f of furn) {
+    const b = aabb(f.poly);
+    if (b.x0 < -0.5 || b.y0 < -0.5 || b.x1 > W + 0.5 || b.y1 > D + 0.5) { warnIds.add(f.it.id); warnMsgs.push(`${f.it.n}が部屋からはみ出しています`); }
+    if (doors.some((s) => polysOverlap(f.poly, s, f.probes))) { warnIds.add(f.it.id); warnMsgs.push(`${f.it.n}がドアの開く範囲にかかっています`); }
+  }
+  for (let i = 0; i < furn.length; i++) for (let j = i + 1; j < furn.length; j++) {
+    if (polysOverlap(furn[i].poly, furn[j].poly, furn[i].probes, furn[j].probes)) {
+      warnIds.add(furn[i].it.id); warnIds.add(furn[j].it.id);
+      warnMsgs.push(`${furn[i].it.n}と${furn[j].it.n}が重なっています`);
+    }
+  }
+}
+
+/* ---------- 描画 ---------- */
+const sx = (x) => x * view.s + view.tx;
+const sy = (y) => y * view.s + view.ty;
+const ptsAttr = (pts, v) => pts.map(([x, y]) => `${(x * v.s + v.tx).toFixed(1)},${(y * v.s + v.ty).toFixed(1)}`).join(' ');
+function sizeLabel(it) {
+  if (it.t === 'circle') return `Ø${r1(it.w)}`;
+  return `${r1(it.w)}×${r1(it.d)}`;
+}
+
+function sceneSvg(v, opts) {
+  const W = doc.room.w, D = doc.room.d, s = v.s;
+  const X = (x) => x * s + v.tx, Y = (y) => y * s + v.ty;
+  const accent = '#2563EB';
+  let o = '';
+  // グリッド
+  o += `<rect x="${X(0)}" y="${Y(0)}" width="${W * s}" height="${D * s}" fill="#fff"/>`;
+  let minor = '', major = '';
+  const showMinor = s * 10 >= 5;
+  for (let x = 10; x < W; x += 10) {
+    const isMajor = x % 100 === 0;
+    if (!isMajor && !showMinor) continue;
+    const l = `M${X(x).toFixed(1)} ${Y(0)}V${Y(D)}`;
+    if (isMajor) major += l; else minor += l;
+  }
+  for (let y = 10; y < D; y += 10) {
+    const isMajor = y % 100 === 0;
+    if (!isMajor && !showMinor) continue;
+    const l = `M${X(0)} ${Y(y).toFixed(1)}H${X(W)}`;
+    if (isMajor) major += l; else minor += l;
+  }
+  o += `<path d="${minor}" stroke="#F1F2F4" stroke-width="1" fill="none"/><path d="${major}" stroke="#DADDE2" stroke-width="1.2" fill="none"/>`;
+  // ドアの開く範囲
+  const doors = doc.items.filter((it) => it.t === 'door');
+  for (const it of doors) o += `<polygon points="${ptsAttr(doorGeom(it).sector, v)}" fill="#E0E7FF" opacity="0.6"/>`;
+  // 壁
+  const wt = Math.max(5, Math.min(10, s * 3));
+  o += `<rect x="${X(0) - wt / 2}" y="${Y(0) - wt / 2}" width="${W * s + wt}" height="${D * s + wt}" fill="none" stroke="#1F2937" stroke-width="${wt}"/>`;
+  // ドア・窓
+  for (const it of doc.items) {
+    if (it.t !== 'door' && it.t !== 'window') continue;
+    const { f, S, E } = opening(it);
+    const off = wt / 2;
+    const nx = -f.n[0], ny = -f.n[1]; // 壁の外向き
+    const qa = [X(S[0]) + nx * off, Y(S[1]) + ny * off], qb = [X(E[0]) + nx * off, Y(E[1]) + ny * off];
+    const quad = `${qa[0] - nx * (off + 1)},${qa[1] - ny * (off + 1)} ${qb[0] - nx * (off + 1)},${qb[1] - ny * (off + 1)} ${qb[0] + nx * (off + 1)},${qb[1] + ny * (off + 1)} ${qa[0] + nx * (off + 1)},${qa[1] + ny * (off + 1)}`;
+    const selected = !opts.export && sel === it.id;
+    if (it.t === 'door') {
+      const g = doorGeom(it);
+      o += `<polygon points="${quad}" fill="#fff"/>`;
+      o += `<line x1="${X(g.H[0])}" y1="${Y(g.H[1])}" x2="${X(g.T[0])}" y2="${Y(g.T[1])}" stroke="${selected ? accent : '#1F2937'}" stroke-width="3"/>`;
+      o += `<polyline points="${ptsAttr(g.arc, v)}" fill="none" stroke="${selected ? accent : '#6B7280'}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+      if (!opts.export) o += `<polygon data-id="${it.id}" points="${ptsAttr(g.sector, v)}" fill="transparent" style="cursor:move"/>`;
+    } else {
+      o += `<polygon points="${quad}" fill="#fff" stroke="${selected ? accent : '#1F2937'}" stroke-width="${selected ? 2.5 : 1.5}"/>`;
+      o += `<line x1="${X(S[0])}" y1="${Y(S[1])}" x2="${X(E[0])}" y2="${Y(E[1])}" stroke="${selected ? accent : '#1F2937'}" stroke-width="1.2"/>`;
+      if (!opts.export) o += `<polygon data-id="${it.id}" points="${quad}" fill="transparent" stroke="transparent" stroke-width="14" style="cursor:move"/>`;
+    }
+  }
+  // 寸法
+  o += `<text x="${X(W / 2)}" y="${Y(0) - wt - 12}" text-anchor="middle" font-size="14" fill="#4B5563">${r1(W)} cm</text>`;
+  o += `<text x="${X(0) - wt - 14}" y="${Y(D / 2)}" text-anchor="middle" font-size="14" fill="#4B5563" transform="rotate(-90 ${X(0) - wt - 14} ${Y(D / 2)})">${r1(D)} cm</text>`;
+  // 家具（選択中を最前面に）
+  const furn = doc.items.filter(isFurniture);
+  const ordered = opts.export ? furn : [...furn.filter((it) => it.id !== sel), ...furn.filter((it) => it.id === sel)];
+  for (const it of ordered) {
+    const col = COLORS[it.c] || COLORS[0];
+    const warn = warnIds.has(it.id);
+    const selected = !opts.export && sel === it.id;
+    const fill = warn ? '#FEE2E2' : selected ? '#EFF6FF' : col.f;
+    const stroke = selected ? accent : warn ? '#DC2626' : col.s;
+    const sw = selected || warn ? 2.5 : 2;
+    o += `<polygon data-id="${it.id}" points="${ptsAttr(worldPoly(it), v)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" style="cursor:move"/>`;
+    // 名前と寸法（家具ごとに描くので、上に重なった家具が下の文字を隠す）
+    const lp = it.t === 'L' ? toWorldPts(it, [localProbes(it)[1]])[0] : [it.x, it.y];
+    const big = Math.min(it.w, it.d) * s >= 34;
+    const cx = X(lp[0]), cy = Y(lp[1]);
+    const tc = warn ? '#991B1B' : '#1F2937', sc = warn ? '#991B1B' : '#4B5563';
+    if (big) {
+      o += `<text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="13" fill="${tc}">${esc(it.n)}</text>`;
+      o += `<text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="11" fill="${sc}">${sizeLabel(it)}</text>`;
+    } else {
+      o += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="11" fill="${tc}">${esc(it.n)}</text>`;
+    }
+  }
+  return o;
+}
+
+function overlaySvg() {
+  let o = '';
+  const accent = '#2563EB';
+  for (const g of guides) {
+    if (g.axis === 'x') o += `<line x1="${sx(g.v)}" y1="0" x2="${sx(g.v)}" y2="9999" stroke="#F472B6" stroke-width="1" stroke-dasharray="4 3"/>`;
+    else o += `<line x1="0" y1="${sy(g.v)}" x2="9999" y2="${sy(g.v)}" stroke="#F472B6" stroke-width="1" stroke-dasharray="4 3"/>`;
+  }
+  const it = sel != null ? find(sel) : null;
+  if (!isFurniture(it)) return o;
+  const b = aabb(worldPoly(it));
+  const W = doc.room.w, D = doc.room.d;
+  // 壁までの距離
+  const midX = (b.x0 + b.x1) / 2, midY = (b.y0 + b.y1) / 2;
+  const lines = [
+    { d: b.y0, x1: midX, y1: 0, x2: midX, y2: b.y0 },
+    { d: D - b.y1, x1: midX, y1: b.y1, x2: midX, y2: D },
+    { d: b.x0, x1: 0, y1: midY, x2: b.x0, y2: midY },
+    { d: W - b.x1, x1: b.x1, y1: midY, x2: W, y2: midY }
+  ];
+  for (const l of lines) {
+    if (l.d < 0.5) continue;
+    const len = Math.hypot(l.x2 - l.x1, l.y2 - l.y1) * view.s;
+    o += `<line x1="${sx(l.x1)}" y1="${sy(l.y1)}" x2="${sx(l.x2)}" y2="${sy(l.y2)}" stroke="${accent}" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+    if (len > 30) {
+      const t = `${Math.round(l.d)} cm`, w = t.length * 7 + 14;
+      const cx = sx((l.x1 + l.x2) / 2), cy = sy((l.y1 + l.y2) / 2);
+      o += `<rect x="${cx - w / 2}" y="${cy - 11}" width="${w}" height="22" rx="11" fill="${accent}"/><text x="${cx}" y="${cy + 4.5}" text-anchor="middle" font-size="12" fill="#fff">${t}</text>`;
+    }
+  }
+  // 回転ハンドル
+  const hx = sx(midX), top = sy(b.y0), hy = top - 26;
+  o += `<line x1="${hx}" y1="${top}" x2="${hx}" y2="${hy}" stroke="${accent}" stroke-width="2"/>`;
+  o += `<circle data-rot="1" cx="${hx}" cy="${hy}" r="9" fill="#fff" stroke="${accent}" stroke-width="2" style="cursor:grab"/>`;
+  o += `<path d="M${hx - 4} ${hy + 1}a4 4 0 1 0 4-4" fill="none" stroke="${accent}" stroke-width="1.5" pointer-events="none"/>`;
+  return o;
+}
+
+function renderCanvas() {
+  computeWarnings();
+  svg.innerHTML = sceneSvg(view, {}) + overlaySvg();
+  // 警告バナー
+  const w = $('warn');
+  if (warnMsgs.length) {
+    w.classList.add('show');
+    $('warnText').textContent = `警告 ${warnMsgs.length}件：${warnMsgs[0]}${warnMsgs.length > 1 ? ` ほか${warnMsgs.length - 1}件` : ''}`;
+    w.title = warnMsgs.join('\n');
+  } else w.classList.remove('show');
+  $('zoomPct').textContent = Math.round((view.s / fitScale) * 100) + '%';
+  updateDistBox();
+  renderMobileBar();
+}
+function updateDistBox() {
+  const box = $('distBox');
+  const it = sel != null ? find(sel) : null;
+  if (!box || !isFurniture(it)) return;
+  const b = aabb(worldPoly(it));
+  const f = (v) => `${Math.round(v)} cm`;
+  box.innerHTML = `<span>上　${f(b.y0)}</span><span>下　${f(doc.room.d - b.y1)}</span><span>左　${f(b.x0)}</span><span>右　${f(doc.room.w - b.x1)}</span>`;
+}
+
+function renderHeader() {
+  $('titleText').textContent = `${doc.room.n}・${doc.room.p}`;
+  $('titleSize').textContent = `${r1(doc.room.w)} × ${r1(doc.room.d)} cm`;
+  const jo = (doc.room.w * doc.room.d) / 16200;
+  $('roomSize').innerHTML = `${r1(doc.room.w)} × ${r1(doc.room.d)} cm<span style="color:var(--muted);font-size:12px">（約${Math.round(jo * 10) / 10}畳）</span>`;
+  document.title = `${doc.room.n}・${doc.room.p} - へやレイアウト`;
+}
+
+function renderPresets() {
+  const q = $('search').value.trim();
+  const list = PRESETS.map((p, i) => ({ p, i })).filter(({ p }) => !q || p.n.includes(q));
+  $('presets').innerHTML = list.length
+    ? list.map(({ p, i }) => `<button class="preset" data-preset="${i}"><span>${esc(p.n)}</span><span>${p.t === 'circle' ? 'Ø' + p.w : p.w + '×' + p.d}</span></button>`).join('')
+    : '<p class="empty" style="margin:4px 8px">見つかりません。下の「サイズを指定して追加」から作れます。</p>';
+}
+
+const ICON = {
+  rotL: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4v6h6"/><path d="M3.5 10A9 9 0 1112 21"/></svg>',
+  rotR: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 4v6h-6"/><path d="M20.5 10A9 9 0 1012 21"/></svg>',
+  flip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M8 7L3 12l5 5M16 7l5 5-5 5"/></svg>',
+  size: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v4"/></svg>',
+  dup: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 8h12v12H8zM4 16V4h12"/></svg>',
+  del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>'
+};
+
+function numField(label, key, val) {
+  return `<label class="lbl">${label}<input class="field" type="number" inputmode="decimal" step="1" data-k="${key}" value="${r1(val)}"></label>`;
+}
+function renderPanel() {
+  const p = $('right');
+  const it = sel != null ? find(sel) : null;
+  if (!it) {
+    p.innerHTML = `<div class="sec"><h2>使い方</h2><p class="empty" style="margin:0">左の一覧から家具を追加し、ドラッグで動かします。家具を選ぶと、ここで寸法・向き・色を変えられます。<br><br>
+      <kbd>Ctrl</kbd>+<kbd>Z</kbd> 元に戻す<br><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> やり直し<br><kbd>R</kbd> 90°回転　<kbd>Delete</kbd> 削除<br><kbd>Ctrl</kbd>+<kbd>D</kbd> 複製　矢印キーで1cmずつ移動<br><kbd>Shift</kbd>+回転ハンドル 自由な角度<br><kbd>Alt</kbd>+ドラッグ 吸着しない</p></div>
+      <button class="btn mobile-only" data-act="close" style="height:44px">閉じる</button>`;
+    return;
+  }
+  const head = `<div class="sec" style="gap:4px"><span style="font-size:12px;color:var(--muted)">選択中の${isFurniture(it) ? '家具' : it.t === 'door' ? 'ドア' : '窓'}</span>
+    <label><span style="position:absolute;width:1px;height:1px;overflow:hidden">名前</span><input class="field" data-k="n" maxlength="30" value="${esc(it.n)}" style="font-size:16px;font-weight:700"></label></div>`;
+  const foot = `<div style="flex:1 1 auto"></div><div class="grid2">
+    ${isFurniture(it) ? '<button class="btn" style="height:44px" data-act="dup">複製</button>' : '<span></span>'}
+    <button class="btn danger" style="height:44px" data-act="del">削除</button></div>
+    <button class="btn mobile-only" data-act="close" style="height:44px">閉じる</button>`;
+  if (!isFurniture(it)) {
+    const wallName = { t: '上', b: '下', l: '左', r: '右' }[it.wall];
+    p.innerHTML = head + `<div class="sec"><h2>寸法（cm）</h2><div class="grid2">${numField('幅', 'w', it.w)}${numField('壁の端からの位置', 'p', it.p)}</div>
+      <p class="empty" style="margin:0">${wallName}の壁にあります。ドラッグで別の壁にも動かせます。</p></div>
+      ${it.t === 'door' ? `<div class="sec"><h2>開く向き</h2><button class="btn" data-act="flip">${ICON.flip}吊り元を反対にする</button></div>` : ''}` + foot;
+    return;
+  }
+  const seg = ['rect', 'circle', 'L'].map((t) => `<button data-shape="${t}" class="${it.t === t ? 'on' : ''}">${{ rect: '四角', circle: '円', L: 'L字' }[t]}</button>`).join('');
+  let dims;
+  if (it.t === 'circle') dims = numField('直径', 'w', it.w);
+  else if (it.t === 'L') dims = numField('全体の幅', 'w', it.w) + numField('全体の奥行き', 'd', it.d) + numField('横の腕の太さ', 'a', it.a) + numField('縦の腕の太さ', 'b', it.b);
+  else dims = numField('幅', 'w', it.w) + numField('奥行き', 'd', it.d);
+  const sw = COLORS.map((c, i) => `<button class="sw ${it.c === i ? 'on' : ''}" data-color="${i}" aria-label="${c.n}" style="background:${c.f}"></button>`).join('');
+  p.innerHTML = head + `
+    <div class="sec"><h2>形</h2><div class="seg">${seg}</div></div>
+    <div class="sec"><h2>寸法（cm）</h2><div class="grid2" style="gap:10px">${dims}</div></div>
+    <div class="sec"><h2>向き</h2><div class="row">
+      <button class="btn icon" data-act="rotL" aria-label="左に90度回転" title="左に90°">${ICON.rotL}</button>
+      <button class="btn icon" data-act="rotR" aria-label="右に90度回転" title="右に90° (R)">${ICON.rotR}</button>
+      <button class="btn" data-act="flip" style="flex:1 1 0">左右反転</button>
+      <label class="row" style="gap:4px;font-size:13px"><input class="field" type="number" data-k="r" value="${r1(it.r)}" aria-label="角度" style="width:58px;padding:0 6px;text-align:right">°</label>
+    </div></div>
+    <div class="sec"><h2>色</h2><div class="swatches">${sw}</div></div>
+    <div class="dist"><h2>壁までの距離</h2><div class="grid2" id="distBox"></div></div>` + foot;
+  updateDistBox();
+}
+
+function renderMobileBar() {
+  const bar = $('mbar');
+  const it = sel != null ? find(sel) : null;
+  let card = '';
+  if (it) {
+    const fur = isFurniture(it);
+    card = `<div class="mcard"><div class="top"><b>${esc(it.n)}</b><span>${fur ? sizeLabel(it) + ' cm' : '幅 ' + r1(it.w) + ' cm'}</span></div><div class="macts">
+      <button data-act="rotR" ${fur ? '' : 'disabled'}>${ICON.rotR}<span>回転</span></button>
+      <button data-act="flip" ${it.t === 'window' ? 'disabled' : ''}>${ICON.flip}<span>反転</span></button>
+      <button data-act="panel">${ICON.size}<span>寸法</span></button>
+      <button data-act="dup" ${fur ? '' : 'disabled'}>${ICON.dup}<span>複製</span></button>
+      <button data-act="del" class="del">${ICON.del}<span>削除</span></button></div></div>`;
+  }
+  const html = card + `<button class="dashed" data-act="openLeft" style="height:48px;border-radius:12px;font-size:15px">＋ 家具を追加</button>`;
+  if (bar.innerHTML !== html) bar.innerHTML = html;
+}
+
+function renderAll() { renderHeader(); renderCanvas(); renderPanel(); }
+
+/* ---------- 表示（拡大・移動） ---------- */
+function stageSize() { const r = svg.getBoundingClientRect(); return { w: r.width, h: r.height, left: r.left, top: r.top }; }
+function fit() {
+  const { w, h } = stageSize();
+  if (!doc || !w || !h) return;
+  const m = w < 500 ? 36 : 60;
+  fitScale = Math.max(0.05, Math.min((w - m * 2) / doc.room.w, (h - m * 2) / doc.room.d));
+  view.s = fitScale;
+  view.tx = (w - doc.room.w * view.s) / 2;
+  view.ty = (h - doc.room.d * view.s) / 2;
+  renderCanvas();
+}
+function zoomAt(k, cx, cy) {
+  const s = clamp(view.s * k, fitScale * 0.2, fitScale * 8);
+  const wx = (cx - view.tx) / view.s, wy = (cy - view.ty) / view.s;
+  view.s = s; view.tx = cx - wx * s; view.ty = cy - wy * s;
+  renderCanvas();
+}
+function toWorld(e) {
+  const r = stageSize();
+  return { x: (e.clientX - r.left - view.tx) / view.s, y: (e.clientY - r.top - view.ty) / view.s };
+}
+
+/* ---------- 操作 ---------- */
+function select(id) {
+  if (sel === id) return;
+  sel = id;
+  renderCanvas();
+  renderPanel();
+}
+function addFurniture(p) {
+  const it = { id: nextId++, t: p.t, n: p.n, x: doc.room.w / 2, y: doc.room.d / 2, w: p.w, d: p.t === 'circle' ? p.w : p.d, r: 0, f: 0, c: p.c ?? 0 };
+  if (p.t === 'L') { it.a = p.a; it.b = p.b; }
+  // 中央が埋まっていたら少しずらす
+  for (let k = 0; k < 8 && doc.items.some((o) => isFurniture(o) && Math.hypot(o.x - it.x, o.y - it.y) < 5); k++) { it.x += 20; it.y += 20; }
+  doc.items.push(it);
+  sel = it.id;
+  commit();
+  renderCanvas(); renderPanel();
+  closeSheets();
+}
+function addOpening(t) {
+  const wall = t === 'door' ? 'b' : 't';
+  const len = wallFrame(wall).len;
+  const w = Math.min(t === 'door' ? 80 : 120, len);
+  const it = { id: nextId++, t, n: t === 'door' ? 'ドア' : '窓', wall, p: Math.max(0, (len - w) / 2), w };
+  if (t === 'door') it.h = 'e';
+  doc.items.push(it);
+  sel = it.id;
+  commit();
+  renderCanvas(); renderPanel();
+  closeSheets();
+}
+function act(name) {
+  const it = sel != null ? find(sel) : null;
+  if (name === 'openLeft') return openSheet('left');
+  if (name === 'close') return closeSheets();
+  if (!it) return;
+  if (name === 'panel') return openSheet('right');
+  if (name === 'del') { doc.items = doc.items.filter((o) => o.id !== it.id); sel = null; commit(); renderCanvas(); renderPanel(); closeSheets(); return; }
+  if (name === 'dup' && isFurniture(it)) {
+    const c = { ...it, id: nextId++, x: it.x + 20, y: it.y + 20 };
+    doc.items.push(c); sel = c.id;
+  } else if ((name === 'rotL' || name === 'rotR') && isFurniture(it)) {
+    it.r = (((Math.round(it.r / 90) * 90 + (name === 'rotR' ? 90 : -90)) % 360) + 360) % 360;
+  } else if (name === 'flip') {
+    if (it.t === 'door') it.h = it.h === 's' ? 'e' : 's';
+    else if (isFurniture(it)) it.f = it.f ? 0 : 1;
+  } else return;
+  commit(); renderCanvas(); renderPanel();
+}
+function setShape(t) {
+  const it = find(sel);
+  if (!isFurniture(it) || it.t === t) return;
+  if (t === 'circle') { it.w = it.d = Math.round(Math.min(it.w, it.d)); }
+  if (t === 'L') { it.a = Math.round(it.d / 2); it.b = Math.round(it.w / 2); }
+  it.t = t;
+  commit(); renderCanvas(); renderPanel();
+}
+function setField(k, raw, final) {
+  const it = find(sel);
+  if (!it) return;
+  if (k === 'n') { it.n = raw.slice(0, 30) || (isFurniture(it) ? '家具' : it.t === 'door' ? 'ドア' : '窓'); }
+  else {
+    let v = parseFloat(raw);
+    if (!isFinite(v)) { if (final) renderPanel(); return; }
+    if (k === 'r') v = ((v % 360) + 360) % 360;
+    else if (k === 'p') { const len = wallFrame(it.wall).len; v = clamp(v, 0, len - it.w); }
+    else if (!isFurniture(it) && k === 'w') { const len = wallFrame(it.wall).len; v = clamp(v, 20, len); it.p = Math.min(it.p, len - v); }
+    else if (k === 'a') v = clamp(v, 1, it.d);
+    else if (k === 'b') v = clamp(v, 1, it.w);
+    else v = clamp(v, MIN_SIZE, MAX_SIZE);
+    if (!final && v !== parseFloat(raw)) return; // 入力途中は範囲外でも待つ
+    it[k] = v;
+    if (it.t === 'circle' && k === 'w') it.d = v;
+    if (it.t === 'L') { it.a = Math.min(it.a, it.d); it.b = Math.min(it.b, it.w); }
+  }
+  renderCanvas();
+  if (k === 'n') renderHeader();
+  if (final) { commit(); renderPanel(); }
+}
+
+/* ---------- 吸着 ---------- */
+function snapMove(it, alt) {
+  guides = [];
+  if (alt) return;
+  const th = 8 / view.s;
+  const b = aabb(worldPoly(it));
+  const xs = [0, doc.room.w], ys = [0, doc.room.d];
+  for (const o of doc.items) {
+    if (o.id === it.id || !isFurniture(o)) continue;
+    const ob = aabb(worldPoly(o));
+    xs.push(ob.x0, ob.x1); ys.push(ob.y0, ob.y1);
+  }
+  let bestX = null, bestY = null;
+  for (const e of [b.x0, b.x1]) for (const t of xs) { const d = t - e; if (Math.abs(d) <= th && (!bestX || Math.abs(d) < Math.abs(bestX.d))) bestX = { d, v: t }; }
+  for (const e of [b.y0, b.y1]) for (const t of ys) { const d = t - e; if (Math.abs(d) <= th && (!bestY || Math.abs(d) < Math.abs(bestY.d))) bestY = { d, v: t }; }
+  if (bestX) { it.x += bestX.d; guides.push({ axis: 'x', v: bestX.v }); }
+  if (bestY) { it.y += bestY.d; guides.push({ axis: 'y', v: bestY.v }); }
+}
+function moveOpening(it, wx, wy) {
+  const W = doc.room.w, D = doc.room.d;
+  const cand = [
+    { wall: 't', d: Math.abs(wy), along: wx },
+    { wall: 'b', d: Math.abs(wy - D), along: wx },
+    { wall: 'l', d: Math.abs(wx), along: wy },
+    { wall: 'r', d: Math.abs(wx - W), along: wy }
+  ].sort((a, b) => a.d - b.d)[0];
+  const len = wallFrame(cand.wall).len;
+  it.wall = cand.wall;
+  it.w = Math.min(it.w, len);
+  it.p = r1(clamp(cand.along - it.w / 2, 0, len - it.w));
+}
+
+/* ---------- ポインター ---------- */
+svg.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0 && e.pointerType === 'mouse') return;
+  svg.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 2) {
+    if (drag && drag.moved && drag.kind !== 'pan') commit();
+    drag = null; guides = [];
+    const [a, b] = [...pointers.values()];
+    pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, view: { ...view } };
+    return;
+  }
+  if (pointers.size > 2) return;
+  const w = toWorld(e);
+  const t = e.target.closest ? e.target.closest('[data-id],[data-rot]') : null;
+  if (t && t.dataset.rot) { drag = { kind: 'rot', id: sel, moved: false }; return; }
+  if (t && t.dataset.id) {
+    const id = +t.dataset.id, it = find(id);
+    select(id);
+    drag = { kind: isFurniture(it) ? 'move' : 'wall', id, sx: w.x, sy: w.y, ox: it.x, oy: it.y, moved: false, cx: e.clientX, cy: e.clientY };
+    return;
+  }
+  drag = { kind: 'pan', cx: e.clientX, cy: e.clientY, tx: view.tx, ty: view.ty, moved: false };
+});
+svg.addEventListener('pointermove', (e) => {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && pointers.size >= 2) {
+    const [a, b] = [...pointers.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    const r = stageSize();
+    const s = clamp(pinch.view.s * (d / pinch.d), fitScale * 0.2, fitScale * 8);
+    const wx = (pinch.mx - r.left - pinch.view.tx) / pinch.view.s, wy = (pinch.my - r.top - pinch.view.ty) / pinch.view.s;
+    view.s = s; view.tx = mx - r.left - wx * s; view.ty = my - r.top - wy * s;
+    renderCanvas();
+    return;
+  }
+  if (!drag) return;
+  if (drag.kind === 'pan') {
+    const dx = e.clientX - drag.cx, dy = e.clientY - drag.cy;
+    if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+    drag.moved = true;
+    view.tx = drag.tx + dx; view.ty = drag.ty + dy;
+    renderCanvas();
+    return;
+  }
+  const it = find(drag.id);
+  if (!it) return;
+  const w = toWorld(e);
+  if (drag.kind === 'rot') {
+    let a = (Math.atan2(w.y - it.y, w.x - it.x) * 180) / Math.PI + 90;
+    a = e.shiftKey ? Math.round(a) : Math.round(a / 90) * 90;
+    it.r = ((a % 360) + 360) % 360;
+    drag.moved = true;
+    renderCanvas();
+    const ri = document.querySelector('#right [data-k="r"]');
+    if (ri) ri.value = r1(it.r);
+    return;
+  }
+  if (!drag.moved && Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy) < 3) return;
+  drag.moved = true;
+  if (drag.kind === 'wall') { moveOpening(it, w.x, w.y); renderCanvas(); return; }
+  it.x = drag.ox + (w.x - drag.sx);
+  it.y = drag.oy + (w.y - drag.sy);
+  snapMove(it, e.altKey);
+  it.x = r1(it.x); it.y = r1(it.y);
+  renderCanvas();
+});
+function endPointer(e) {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  if (pinch) { if (pointers.size < 2) pinch = null; drag = null; return; }
+  if (!drag) return;
+  const d = drag; drag = null; guides = [];
+  if (d.kind === 'pan') { if (!d.moved) select(null); return; }
+  if (d.moved) { commit(); renderCanvas(); renderPanel(); }
+}
+svg.addEventListener('pointerup', endPointer);
+svg.addEventListener('pointercancel', endPointer);
+svg.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const r = stageSize();
+  if (e.ctrlKey || !e.deltaX) zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX - r.left, e.clientY - r.top);
+  else { view.tx -= e.deltaX; view.ty -= e.deltaY; renderCanvas(); }
+}, { passive: false });
+
+/* ---------- キーボード ---------- */
+document.addEventListener('keydown', (e) => {
+  const tag = e.target.tagName;
+  const typing = tag === 'INPUT' || tag === 'TEXTAREA';
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (mod && e.key.toLowerCase() === 'y' && !typing) { e.preventDefault(); redo(); return; }
+  if (typing || document.querySelector('dialog[open]')) return;
+  const it = sel != null ? find(sel) : null;
+  if (mod && e.key.toLowerCase() === 'd') { e.preventDefault(); act('dup'); return; }
+  if (e.key === 'Escape') { select(null); closeSheets(); return; }
+  if (!it) return;
+  if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); act('del'); }
+  else if (e.key === 'r' || e.key === 'R') act(e.shiftKey ? 'rotL' : 'rotR');
+  else if (e.key.startsWith('Arrow') && isFurniture(it)) {
+    e.preventDefault();
+    const st = e.shiftKey ? 10 : 1;
+    if (e.key === 'ArrowLeft') it.x -= st; if (e.key === 'ArrowRight') it.x += st;
+    if (e.key === 'ArrowUp') it.y -= st; if (e.key === 'ArrowDown') it.y += st;
+    it.x = r1(it.x); it.y = r1(it.y);
+    renderCanvas();
+    clearTimeout(act.t); act.t = setTimeout(commit, 400);
+  }
+});
+
+/* ---------- パネルのイベント ---------- */
+$('right').addEventListener('input', (e) => { const k = e.target.dataset.k; if (k) setField(k, e.target.value, false); });
+$('right').addEventListener('change', (e) => { const k = e.target.dataset.k; if (k) setField(k, e.target.value, true); });
+$('right').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset.k) e.target.blur(); });
+$('right').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.act) act(b.dataset.act);
+  else if (b.dataset.shape) setShape(b.dataset.shape);
+  else if (b.dataset.color) { const it = find(sel); it.c = +b.dataset.color; commit(); renderCanvas(); renderPanel(); }
+});
+$('mbar').addEventListener('click', (e) => { const b = e.target.closest('button[data-act]'); if (b) act(b.dataset.act); });
+$('presets').addEventListener('click', (e) => { const b = e.target.closest('[data-preset]'); if (b) addFurniture(PRESETS[+b.dataset.preset]); });
+$('search').addEventListener('input', renderPresets);
+$('addDoor').onclick = () => addOpening('door');
+$('addWindow').onclick = () => addOpening('window');
+$('undo').onclick = undo;
+$('redo').onclick = redo;
+$('mRedo').onclick = redo;
+$('zoomIn').onclick = () => { const r = stageSize(); zoomAt(1.25, r.w / 2, r.h / 2); };
+$('zoomOut').onclick = () => { const r = stageSize(); zoomAt(0.8, r.w / 2, r.h / 2); };
+$('fit').onclick = fit;
+
+/* ---------- スマホのシート ---------- */
+function openSheet(which) {
+  closeSheets();
+  $(which).classList.add('open');
+  $('backdrop').classList.add('show');
+}
+function closeSheets() {
+  $('left').classList.remove('open'); $('right').classList.remove('open');
+  $('backdrop').classList.remove('show');
+}
+$('backdrop').onclick = closeSheets;
+$('mMenu').onclick = () => openSheet('left');
+$('mClose').onclick = closeSheets;
+
+/* ---------- 部屋ダイアログ ---------- */
+function openRoom() {
+  const f = $('roomForm');
+  f.n.value = doc.room.n; f.p.value = doc.room.p; f.w.value = r1(doc.room.w); f.d.value = r1(doc.room.d);
+  closeSheets();
+  $('roomDlg').showModal();
+}
+$('titleBtn').onclick = openRoom;
+$('roomEdit').onclick = openRoom;
+$('roomForm').addEventListener('click', (e) => {
+  const c = e.target.closest('.chip');
+  if (c) { $('roomForm').w.value = c.dataset.w; $('roomForm').d.value = c.dataset.d; }
+});
+$('roomDlg').addEventListener('close', () => {
+  if ($('roomDlg').returnValue !== 'ok') return;
+  const f = $('roomForm');
+  doc.room.n = f.n.value.trim().slice(0, 30) || 'へや';
+  doc.room.p = f.p.value.trim().slice(0, 30) || '案A';
+  doc.room.w = clamp(parseFloat(f.w.value) || doc.room.w, 50, MAX_SIZE);
+  doc.room.d = clamp(parseFloat(f.d.value) || doc.room.d, 50, MAX_SIZE);
+  for (const it of doc.items) if (!isFurniture(it)) { const len = wallFrame(it.wall).len; it.w = Math.min(it.w, len); it.p = clamp(it.p, 0, len - it.w); }
+  commit(); renderAll(); fit();
+});
+
+/* ---------- 自由入力ダイアログ ---------- */
+let customShape = 'rect';
+const customVals = { w: 100, d: 60, a: 40, b: 40 };
+function renderCustom() {
+  $('customSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.t === customShape));
+  $('lDiagram').style.display = customShape === 'L' ? '' : 'none';
+  const f = (lbl, k) => `<label class="lbl">${lbl}<input class="field" type="number" min="1" max="${MAX_SIZE}" required inputmode="decimal" name="${k}" value="${customVals[k]}"></label>`;
+  $('customDims').innerHTML = customShape === 'circle' ? f('直径', 'w')
+    : customShape === 'L' ? f('A 全体の幅', 'w') + f('B 全体の奥行き', 'd') + f('C 横の腕の太さ', 'a') + f('D 縦の腕の太さ', 'b')
+    : f('幅', 'w') + f('奥行き', 'd');
+}
+$('customSeg').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  $('customDims').querySelectorAll('input').forEach((i) => { customVals[i.name] = i.value; });
+  customShape = b.dataset.t;
+  renderCustom();
+});
+$('addCustom').onclick = () => { renderCustom(); closeSheets(); $('customDlg').showModal(); };
+$('customDlg').addEventListener('close', () => {
+  if ($('customDlg').returnValue !== 'ok') return;
+  const f = $('customForm');
+  const g = (k, def) => clamp(parseFloat(f[k] ? f[k].value : def) || def, MIN_SIZE, MAX_SIZE);
+  const w = g('w', 100), d = customShape === 'circle' ? w : g('d', 60);
+  const p = { t: customShape, n: f.n.value.trim().slice(0, 30) || '家具', w, d, c: 3 };
+  if (customShape === 'L') { p.a = clamp(g('a', d / 2), 1, d); p.b = clamp(g('b', w / 2), 1, w); }
+  $('customDims').querySelectorAll('input').forEach((i) => { customVals[i.name] = i.value; });
+  addFurniture(p);
+});
+
+/* ---------- 共有・複製・PNG ---------- */
+let toastTimer;
+function toast(msg) {
+  $('toastText').textContent = msg;
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2200);
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {}
+    ta.remove(); return ok;
+  }
+}
+$('copyUrl').onclick = async () => {
+  const url = await urlFor(doc);
+  if (await copyText(url)) toast('URLをコピーしました');
+  else openShare(url);
+};
+async function openShare(url) {
+  $('shareUrl').value = url || (await urlFor(doc));
+  closeSheets();
+  $('shareDlg').showModal();
+}
+$('mShare').onclick = () => openShare();
+$('shareCopy').onclick = async () => {
+  if (await copyText($('shareUrl').value)) { $('shareDlg').close(); toast('URLをコピーしました'); }
+  else { $('shareUrl').select(); toast('URLを選択しました。コピーしてください'); }
+};
+async function dupPlan() {
+  const win = window.open('', '_blank');
+  const copy = JSON.parse(serialize(doc));
+  copy.room.p = (doc.room.p + 'のコピー').slice(0, 30);
+  const url = await urlFor(copy);
+  if (win) { win.opener = null; win.location.href = url; toast('新しいタブに案のコピーを開きました'); }
+  else location.href = url;
+  closeSheets();
+}
+$('dupPlan').onclick = dupPlan;
+$('mDupPlan').onclick = dupPlan;
+async function exportPng() {
+  const s = 2, m = 70, W = doc.room.w, D = doc.room.d;
+  const w = Math.ceil(W * s + m * 2), h = Math.ceil(D * s + m * 2 + 30);
+  const v = { s, tx: m, ty: m + 30 };
+  computeWarnings();
+  const font = getComputedStyle(document.body).fontFamily.replace(/"/g, "'");
+  const body = `<rect width="${w}" height="${h}" fill="#fff"/><text x="${m}" y="34" font-size="18" font-weight="700" fill="#111827">${esc(doc.room.n)}・${esc(doc.room.p)}</text>` + sceneSvg(v, { export: true });
+  const src = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="${esc(font)}">${body}</svg>`;
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = w * 2; c.height = h * 2;
+    const ctx = c.getContext('2d');
+    ctx.scale(2, 2); ctx.drawImage(img, 0, 0);
+    c.toBlob((blob) => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${doc.room.n}_${doc.room.p}.png`.replace(/[\\/:*?"<>|]/g, '_');
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      toast('PNG画像を保存しました');
+    }, 'image/png');
+  };
+  img.onerror = () => toast('画像を作れませんでした');
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src);
+  closeSheets();
+}
+$('png').onclick = exportPng;
+$('mPng').onclick = exportPng;
+
+/* ---------- 起動 ---------- */
+async function load() {
+  const code = hashCode();
+  if (code) {
+    try { return await decodeDoc(code); }
+    catch (e) { setTimeout(() => toast('URLの配置を読み込めませんでした'), 300); }
+  }
+  try {
+    const last = localStorage.getItem('heya-last');
+    if (last) return sanitize(JSON.parse(last));
+  } catch (e) {}
+  return sanitize(SAMPLE);
+}
+window.addEventListener('hashchange', async () => {
+  const code = hashCode();
+  if (!code) return;
+  try { doc = await decodeDoc(code); sel = null; resetHistory(); renderAll(); fit(); }
+  catch (e) { toast('URLの配置を読み込めませんでした'); }
+});
+let lastSize = '';
+new ResizeObserver(() => {
+  const { w, h } = stageSize();
+  const key = Math.round(w) + 'x' + Math.round(h);
+  if (key !== lastSize) { lastSize = key; fit(); }
+}).observe($('stage'));
+
+(async () => {
+  doc = await load();
+  resetHistory();
+  renderPresets();
+  renderAll();
+  fit();
+  save();
+})();
+</script>
+</body>
+</html>
