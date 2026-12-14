@@ -12,6 +12,7 @@ body{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu 
 button{font:inherit;color:inherit;cursor:pointer}
 input{font:inherit;color:var(--text)}
 .btn{height:40px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+[hidden]{display:none!important}
 .btn:hover{background:#F9FAFB}
 .btn.icon{width:40px;padding:0}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:500}
@@ -123,8 +124,7 @@ dialog .btns{display:flex;justify-content:flex-end;gap:8px}
     <button class="btn icon desk-only" id="redo" aria-label="やり直し" title="やり直し (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button>
     <button class="btn desk-only" id="dupPlan">案を複製</button>
     <button class="btn desk-only" id="png">PNGで保存</button>
-    <button class="btn primary desk-only" id="copyUrl">共有URLをコピー</button>
-    <button class="btn primary mobile-only" id="mShare">共有</button>
+    <button class="btn primary" id="share">共有</button>
   </div>
 </header>
 
@@ -230,8 +230,12 @@ dialog .btns{display:flex;justify-content:flex-end;gap:8px}
 <dialog id="shareDlg">
   <form method="dialog" style="gap:16px">
     <div><h3>この配置を共有</h3><p class="desc">URLに配置がまるごと入っています。開いた人は同じ配置を見たり、自分で動かしたりできます。</p></div>
-    <div class="row"><input class="field" id="shareUrl" readonly aria-label="共有URL" style="flex:1 1 0;min-width:0;background:#F9FAFB;color:var(--sub);font-size:13px"><button type="button" class="btn primary" id="shareCopy">コピー</button></div>
+    <div class="row"><input class="field" id="shareUrl" readonly aria-label="共有URL" style="flex:1 1 0;min-width:0;background:#F9FAFB;color:var(--sub);font-size:13px"><button type="button" class="btn primary" id="shareCopy">URLをコピー</button></div>
     <p class="desc" style="margin:0;font-size:12px">相手が編集しても、あなたの配置は変わりません。</p>
+    <div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:16px">
+      <p class="desc" style="margin:0">見取り図の画像をチャットや資料に貼り付けられます。</p>
+      <div class="row"><button type="button" class="btn" id="shareImg" style="flex:1 1 0">画像をコピー</button><button type="button" class="btn" id="shareSheet" style="flex:1 1 0" hidden>画像を共有…</button></div>
+    </div>
     <div class="btns"><button class="btn" value="close">閉じる</button></div>
   </form>
 </dialog>
@@ -1117,20 +1121,59 @@ async function copyText(text) {
     ta.remove(); return ok;
   }
 }
-$('copyUrl').onclick = async () => {
-  const url = await urlFor(doc);
-  if (await copyText(url)) toast('URLをコピーしました');
-  else openShare(url);
-};
-async function openShare(url) {
-  $('shareUrl').value = url || (await urlFor(doc));
+async function openShare() {
   closeSheets();
+  $('shareUrl').value = '';
+  pngPromise = null;
   $('shareDlg').showModal();
+  $('shareUrl').value = await urlFor(doc);
+  // 共有シートはユーザー操作の直後に呼ぶ必要があるため、画像を先に作っておく
+  pngPromise = makePng();
+  pngPromise.catch(() => {});
+  pngPromise.then((p) => { $('shareSheet').hidden = !canShareFile(p.file); }).catch(() => {});
 }
-$('mShare').onclick = () => openShare();
+$('share').onclick = () => openShare();
 $('shareCopy').onclick = async () => {
   if (await copyText($('shareUrl').value)) { $('shareDlg').close(); toast('URLをコピーしました'); }
   else { $('shareUrl').select(); toast('URLを選択しました。コピーしてください'); }
+};
+let pngPromise = null;
+function canShareFile(file) {
+  try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [file] })); }
+  catch (e) { return false; }
+}
+function downloadPng(p) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(p.blob);
+  a.download = p.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+$('shareImg').onclick = async () => {
+  const pending = pngPromise || (pngPromise = makePng());
+  try {
+    if (!window.ClipboardItem || !navigator.clipboard || !navigator.clipboard.write) throw new Error('unsupported');
+    // Safari はユーザー操作中に ClipboardItem を作る必要があるので Promise のまま渡す
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': pending.then((p) => p.blob) })]);
+    $('shareDlg').close();
+    toast('画像をコピーしました');
+  } catch (e) {
+    try {
+      downloadPng(await pending);
+      $('shareDlg').close();
+      toast('この環境では画像をコピーできないため、PNGで保存しました');
+    } catch (e2) { toast('画像を作れませんでした'); }
+  }
+};
+$('shareSheet').onclick = async () => {
+  try {
+    const p = await (pngPromise || (pngPromise = makePng()));
+    await navigator.share({ files: [p.file], title: `${doc.room.n}・${doc.room.p}`, text: $('shareUrl').value });
+    $('shareDlg').close();
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    toast('共有できませんでした');
+  }
 };
 async function dupPlan() {
   const win = window.open('', '_blank');
@@ -1143,32 +1186,35 @@ async function dupPlan() {
 }
 $('dupPlan').onclick = dupPlan;
 $('mDupPlan').onclick = dupPlan;
+function makePng() {
+  return new Promise((resolve, reject) => {
+    const s = 2, m = 70, W = doc.room.w, D = doc.room.d;
+    const w = Math.ceil(W * s + m * 2), h = Math.ceil(D * s + m * 2 + 30);
+    const v = { s, tx: m, ty: m + 30 };
+    computeWarnings();
+    const font = getComputedStyle(document.body).fontFamily.replace(/"/g, "'");
+    const body = `<rect width="${w}" height="${h}" fill="#fff"/><text x="${m}" y="34" font-size="18" font-weight="700" fill="#111827">${esc(doc.room.n)}・${esc(doc.room.p)}</text>` + sceneSvg(v, { export: true });
+    const src = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="${esc(font)}">${body}</svg>`;
+    const name = `${doc.room.n}_${doc.room.p}.png`.replace(/[\\/:*?"<>|]/g, '_');
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = w * 2; c.height = h * 2;
+      const ctx = c.getContext('2d');
+      ctx.scale(2, 2); ctx.drawImage(img, 0, 0);
+      c.toBlob((blob) => {
+        if (!blob) return reject(new Error('toBlob failed'));
+        resolve({ blob, name, file: new File([blob], name, { type: 'image/png' }) });
+      }, 'image/png');
+    };
+    img.onerror = () => reject(new Error('image load failed'));
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src);
+  });
+}
 async function exportPng() {
-  const s = 2, m = 70, W = doc.room.w, D = doc.room.d;
-  const w = Math.ceil(W * s + m * 2), h = Math.ceil(D * s + m * 2 + 30);
-  const v = { s, tx: m, ty: m + 30 };
-  computeWarnings();
-  const font = getComputedStyle(document.body).fontFamily.replace(/"/g, "'");
-  const body = `<rect width="${w}" height="${h}" fill="#fff"/><text x="${m}" y="34" font-size="18" font-weight="700" fill="#111827">${esc(doc.room.n)}・${esc(doc.room.p)}</text>` + sceneSvg(v, { export: true });
-  const src = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="${esc(font)}">${body}</svg>`;
-  const img = new Image();
-  img.onload = () => {
-    const c = document.createElement('canvas');
-    c.width = w * 2; c.height = h * 2;
-    const ctx = c.getContext('2d');
-    ctx.scale(2, 2); ctx.drawImage(img, 0, 0);
-    c.toBlob((blob) => {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${doc.room.n}_${doc.room.p}.png`.replace(/[\\/:*?"<>|]/g, '_');
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-      toast('PNG画像を保存しました');
-    }, 'image/png');
-  };
-  img.onerror = () => toast('画像を作れませんでした');
-  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src);
   closeSheets();
+  try { downloadPng(await makePng()); toast('PNG画像を保存しました'); }
+  catch (e) { toast('画像を作れませんでした'); }
 }
 $('png').onclick = exportPng;
 $('mPng').onclick = exportPng;
